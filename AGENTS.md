@@ -24,6 +24,8 @@ Vor jedem Push auf `main` (löst automatisches Live-Deployment über `.github/wo
    - Alle relevanten Full-Page-Screenshots unter `shots/` (Desktop `1440px` **und** Mobile `390px`) tatsächlich visuell sichten — von ganz oben bis ganz unten **inklusive des Bereichs unterhalb des Footers**.
    - Prüfen auf: sichtbare Reste geschlossener `<dialog>`-Elemente oder abgelaufener Banner, saubere Ausrichtung von Karten/Containern, korrekte Bilder/Seitenverhältnisse, keine Konsolen- oder Seitenfehler.
    - Bei visuellen Mängeln erst korrigieren, neu bauen und erneut visuell prüfen — erst danach committen und pushen.
+4. **Selbstständiges Live-Schalten nach bestandener Prüfung:**
+   - Bei konkreten Änderungsaufträgen (z. B. Inhalts-, Preis-, Termin- oder Bugfix-Änderungen) nach erfolgreich bestandener vollständiger Prüfung (Schritte 1–3) **ohne Rückfrage selbstständig** atomar committen, auf `main` pushen und den GitHub-Actions-Workflow „Test & Deploy“ bis zum grünen Abschluss überwachen.
 
 ## 2. CSS-, HTML- & Sicherheits-Konventionen
 
