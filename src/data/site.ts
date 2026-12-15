@@ -3,6 +3,8 @@
  * Quelle der Wahrheit für Kontaktdaten, Adressen, Tickets und Rechtstexte.
  */
 
+import { maerchenConfig } from './maerchen';
+
 export const ORIGIN = 'https://www.volksbuehne-worms.de';
 
 export const site = {
@@ -15,7 +17,7 @@ export const site = {
   maerchenContactEmail: 'kontakt@volksbuehne-worms.de',
   maerchenContactPhoneDisplay: '0152 57204453',
   maerchenContactPhoneHref: '+4915257204453',
-  maerchenTicketUrl: 'https://www.ticket-regional.de/events_info.php?eventID=257737',
+  maerchenTicketUrl: maerchenConfig.ticketUrl,
   spielzeitTicketUrl:
     'https://www.ticket-regional.de/events.php?mysearchSpecificType=eventtype&mysearchSpecificID=1883',
   social: {
@@ -42,7 +44,7 @@ export const site = {
   },
 } as const;
 
-export const navigation = [
+const allNavigation = [
   { key: 'home', label: 'Start', href: '/' },
   { key: 'spielzeit', label: 'Spielzeit', href: '/spielzeit/' },
   { key: 'maerchen', label: 'Weihnachtsmärchen', href: '/weihnachtsmaerchen/' },
@@ -50,7 +52,11 @@ export const navigation = [
   { key: 'kontakt', label: 'Kontakt', href: '/kontakt/' },
 ] as const;
 
-export type NavKey = (typeof navigation)[number]['key'];
+export const navigation = allNavigation.filter(
+  (item) => item.key !== 'maerchen' || maerchenConfig.enabled
+);
+
+export type NavKey = (typeof allNavigation)[number]['key'];
 
 export interface PageMeta {
   title: string;
@@ -65,8 +71,9 @@ export interface PageMeta {
 
 export const metaDefaults = {
   title: 'Volksbühne Worms 1908 e. V. — Theater seit 1908',
-  description:
-    'Semiprofessionelles Theater in Worms: Spielzeit, Weihnachtsmärchen, Kulturarbeit und Engagement seit 1908.',
+  description: maerchenConfig.enabled
+    ? 'Semiprofessionelles Theater in Worms: Spielzeit, Weihnachtsmärchen, Kulturarbeit und Engagement seit 1908.'
+    : 'Semiprofessionelles Theater in Worms: Aktuelle Spielzeit, Kulturarbeit und Engagement seit 1908.',
   themeColor: '#c31e2e',
   ogLocale: 'de_DE',
   ogType: 'website',

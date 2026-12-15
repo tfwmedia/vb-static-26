@@ -1,5 +1,6 @@
 ---
 import { slugify } from '../lib/format';
+import { maerchenConfig } from '../data/maerchen';
 import type { Production } from '../data/productions';
 
 interface Props {
@@ -8,9 +9,9 @@ interface Props {
 
 const { production: prod } = Astro.props;
 const href = prod.kind === 'maerchen' ? '/weihnachtsmaerchen/' : `#${slugify(prod.title)}`;
-const price = prod.kind === 'maerchen' ? 'VVK 12,00 €' : 'VVK 25,00 €';
+const price = prod.kind === 'maerchen' ? `VVK ${maerchenConfig.priceDisplay}` : 'VVK 25,00 €';
 const venue = prod.kind === 'maerchen'
-  ? 'Das Wormser, Rathenaustraße 11, Worms'
+  ? `${maerchenConfig.venue.name}, ${maerchenConfig.venue.street}, ${maerchenConfig.venue.city}`
   : 'Volksbühne — kleines Theater, Würdtweinstraße 11, Worms';
 ---
 
@@ -60,7 +61,7 @@ const venue = prod.kind === 'maerchen'
       <meta itemprop="url" content={prod.ticketUrl} />
       <meta itemprop="availability" content="https://schema.org/InStock" />
       <meta itemprop="priceCurrency" content="EUR" />
-      <meta itemprop="price" content={prod.kind === 'maerchen' ? '12.00' : '25.00'} />
+      <meta itemprop="price" content={prod.kind === 'maerchen' ? maerchenConfig.priceSchema : '25.00'} />
       Tickets kaufen
     </a>
   </div>

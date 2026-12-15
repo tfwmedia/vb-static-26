@@ -3,18 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductionCard from '../components/ProductionCard.astro';
 import ScheduleList from '../components/ScheduleList.astro';
 import { absoluteUrl, site } from '../data/site';
+import { maerchenConfig } from '../data/maerchen';
 import { productions } from '../data/productions';
 import { upcomingEvents, type VbEvent } from '../data/events';
 import { slugify } from '../lib/format';
 
-const description =
-  'Spielzeit 2026 der Volksbühne Worms: das Saisonstück "Die Löffelliste" und das Weihnachtsmärchen "Die Bremer Stadtmusikanten" — Tickets über Ticket-Regional.';
+const saisonLabel = 'Spielzeit 2026/27';
+const description = maerchenConfig.enabled
+  ? `${saisonLabel} der Volksbühne Worms: das Saisonstück „${productions[0].title}“ und das Weihnachtsmärchen „${maerchenConfig.title}“ — Tickets über Ticket-Regional.`
+  : `${saisonLabel} der Volksbühne Worms: das Saisonstück „${productions[0].title}“ mit allen Vorstellungen bis April 2027 — Tickets über Ticket-Regional.`;
 
 // Termine je Produktion gruppieren (Reihenfolge = Datenreihenfolge, 1:1)
 const groups = productions.map((p) => ({
   title: p.title,
   venue: p.kind === 'maerchen'
-    ? 'Das Wormser, Rathenaustraße 11'
+    ? `${maerchenConfig.venue.name}, ${maerchenConfig.venue.street}`
     : 'Volksbühne — kleines Theater, Würdtweinstraße 11',
   events: upcomingEvents.filter((e: VbEvent) => e.title === p.title),
 }));
@@ -24,7 +27,7 @@ const structuredData = {
   '@graph': [
     {
       '@type': 'CollectionPage',
-      name: 'Spielzeit 2026',
+      name: saisonLabel,
       description,
       url: absoluteUrl('/spielzeit/'),
       isPartOf: { '@id': absoluteUrl('/') + '#website' },
@@ -39,7 +42,7 @@ const structuredData = {
     },
     {
       '@type': 'ItemList',
-      name: 'Aktuelle Produktionen 2026',
+      name: `Aktuelle Produktionen ${saisonLabel}`,
       itemListElement: productions.map((p, i) => ({
         '@type': 'ListItem',
         position: i + 1,
@@ -55,11 +58,11 @@ const structuredData = {
 
 <BaseLayout
   meta={{
-    title: `Spielzeit 2026 | ${site.name}`,
+    title: `${saisonLabel} | ${site.name}`,
     description,
     canonicalPath: '/spielzeit/',
     ogImage: '/assets/img/og-spielzeit.png',
-    ogImageAlt: 'Spielzeit 2026 — Volksbühne Worms',
+    ogImageAlt: `${saisonLabel} — Volksbühne Worms`,
   }}
   activeNav="spielzeit"
   bodyClass="page-spielzeit"
@@ -71,17 +74,19 @@ const structuredData = {
 >
   <section class="hero-inner" aria-labelledby="spielzeit-h1">
     <div class="container container--narrow" data-reveal>
-      <p class="eyebrow">Spielzeit 2026</p>
-      <h1 id="spielzeit-h1">Spielzeit 2026</h1>
+      <p class="eyebrow">{saisonLabel}</p>
+      <h1 id="spielzeit-h1">{saisonLabel}</h1>
       <p class="lead">
-        Aktuelle Produktionen der Volksbühne Worms — Tickets direkt über Ticket-Regional.
+        {maerchenConfig.enabled
+          ? 'Aktuelle Produktionen der Volksbühne Worms — Tickets direkt über Ticket-Regional.'
+          : 'Unser aktuelles Saisonstück im Kleinen Theater — alle Termine und Tickets direkt über Ticket-Regional.'}
       </p>
     </div>
   </section>
 
   <section class="section" aria-label="Aktuelle Produktionen">
     <div class="container">
-      <div class="card-grid card-grid--featured">
+      <div class={`card-grid ${productions.length === 1 ? 'card-grid--single' : 'card-grid--featured'}`}>
         {productions.map((prod, i) => (
           <div data-reveal style={`--reveal-delay: ${i + 1};`}>
             <ProductionCard production={prod} />

@@ -1,18 +1,20 @@
 /**
- * Nächste Vorstellungen — 1:1 aus includes/site-config.php portiert.
+ * Nächste Vorstellungen der aktuellen Spielzeit.
  *
  * Quelle der Wahrheit sind die Ticket-Regional-Veranstaltungsseiten:
  *   - Löffelliste (eventID 274872) — kleines Theater, Würdtweinstraße 11:
  *     https://www.ticket-regional.de/events_info.php?eventID=274872
+ *     (Übersicht: https://www.ticket-regional.de/events.php?mysearchSpecificType=eventtype&mysearchSpecificID=1883)
  *     Normalpreis € 25,00
- *   - Bremer Stadtmusikanten (eventID 257737) — Das Wormser, Rathenaustraße 11:
- *     https://www.ticket-regional.de/events_info.php?eventID=257737
- *     Normalpreis € 12,00
+ *   - Weihnachtsmärchen — Das Wormser, Rathenaustraße 11:
+ *     wird nur eingeblendet, wenn `maerchenConfig.enabled === true` (src/data/maerchen.ts)
  *
  * Reihenfolge = Anzeigereihenfolge (aufsteigend nach Datum).
  */
+import { maerchenConfig } from './maerchen';
 
 export type EventStatus = 'tickets' | 'sold_out' | 'premiere' | 'few_left';
+export type EventKind = 'theater' | 'maerchen';
 
 export interface VbEvent {
   title: string;
@@ -26,158 +28,39 @@ export interface VbEvent {
   price: string;
   priceNote: string;
   status: EventStatus;
+  kind: EventKind;
 }
 
-export const upcomingEvents: VbEvent[] = [
-  // Die Löffelliste — eventID 274872 — kleines Theater, Würdtweinstraße 11
+export const allEvents: VbEvent[] = [
+  // Weihnachtsmärchen — wird bei `maerchenConfig.enabled === true` automatisch eingeblendet
   {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026 · Premiere',
-    date: '2026-10-03',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: null,
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'sold_out',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-10-09',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139633',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-10-10',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139634',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-10-16',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139635',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-10-17',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139636',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-10-24',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139637',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026 · Sonntagsvorstellung',
-    date: '2026-10-25',
-    time: '18:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139638',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-11-06',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: null,
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'sold_out',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-11-14',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139640',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  // Die Bremer Stadtmusikanten — eventID 257737 — Das Wormser, Rathenaustraße 11
-  {
-    title: 'Die Bremer Stadtmusikanten',
-    subtitle: 'Weihnachtsmärchen 2026',
+    title: maerchenConfig.title,
+    subtitle: maerchenConfig.subtitle,
     date: '2026-12-01',
     time: '18:00',
-    venue: 'Das Wormser',
+    venue: maerchenConfig.venue.name,
     ticketUrl: 'https://www.ticket-regional.de/stage_3769.php?timeID=1119484',
-    price: '12,00 €',
+    price: maerchenConfig.priceDisplay,
     priceNote: 'VVK',
     status: 'tickets',
+    kind: 'maerchen',
   },
   {
-    title: 'Die Bremer Stadtmusikanten',
-    subtitle: 'Weihnachtsmärchen 2026',
+    title: maerchenConfig.title,
+    subtitle: maerchenConfig.subtitle,
     date: '2026-12-02',
     time: '18:00',
-    venue: 'Das Wormser',
+    venue: maerchenConfig.venue.name,
     ticketUrl: 'https://www.ticket-regional.de/stage_3769.php?timeID=1119485',
-    price: '12,00 €',
+    price: maerchenConfig.priceDisplay,
     priceNote: 'VVK',
     status: 'tickets',
+    kind: 'maerchen',
   },
-  // Die Löffelliste — Dezember
+  // Die Löffelliste — eventID 274872 — kleines Theater, Würdtweinstraße 11 (Stand Ticket-Regional)
   {
     title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-12-11',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139641',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
-    date: '2026-12-12',
-    time: '20:00',
-    venue: 'Volksbühne — kleines Theater',
-    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1139642',
-    price: '25,00 €',
-    priceNote: 'VVK',
-    status: 'tickets',
-  },
-  {
-    title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
+    subtitle: 'Saisonstück 2026/27',
     date: '2026-12-18',
     time: '20:00',
     venue: 'Volksbühne — kleines Theater',
@@ -185,10 +68,11 @@ export const upcomingEvents: VbEvent[] = [
     price: '25,00 €',
     priceNote: 'VVK',
     status: 'tickets',
+    kind: 'theater',
   },
   {
     title: 'Die Löffelliste',
-    subtitle: 'Saisonstück 2026',
+    subtitle: 'Saisonstück 2026/27',
     date: '2026-12-19',
     time: '20:00',
     venue: 'Volksbühne — kleines Theater',
@@ -196,8 +80,158 @@ export const upcomingEvents: VbEvent[] = [
     price: '25,00 €',
     priceNote: 'VVK',
     status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-02-19',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155244',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-02-20',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155245',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-02-26',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155246',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-03-05',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155247',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-03-06',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155248',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-03-12',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155249',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-03-19',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155250',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-03-20',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155251',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-04-16',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155252',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27 · Sonntagsvorstellung',
+    date: '2027-04-18',
+    time: '18:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155255',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-04-23',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155253',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
+  },
+  {
+    title: 'Die Löffelliste',
+    subtitle: 'Saisonstück 2026/27',
+    date: '2027-04-24',
+    time: '20:00',
+    venue: 'Volksbühne — kleines Theater',
+    ticketUrl: 'https://www.ticket-regional.de/stage_7698.php?timeID=1155254',
+    price: '25,00 €',
+    priceNote: 'VVK',
+    status: 'tickets',
+    kind: 'theater',
   },
 ];
+
+/** Aktive Vorstellungen (Weihnachtsmärchen nur wenn `maerchenConfig.enabled === true`). */
+export const upcomingEvents: VbEvent[] = allEvents.filter(
+  (e) => e.kind !== 'maerchen' || maerchenConfig.enabled
+);
 
 /** Nächste künftige Vorstellung (inkl. ausverkaufter Premieren) für den Hero-Countdown. */
 export function nextUpcomingEvent(now: Date = new Date()): VbEvent | null {

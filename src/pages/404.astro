@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
+import { maerchenConfig } from '../data/maerchen';
 ---
 
 <BaseLayout
@@ -26,7 +27,11 @@ import { site } from '../data/site';
         <div class="actions">
           <a class="btn btn-primary" href="/">Zur Startseite</a>
           <a class="btn btn-secondary" href="/spielzeit/">Aktuelle Spielzeit</a>
-          <a class="btn btn-tertiary" href="/weihnachtsmaerchen/">Weihnachtsmärchen</a>
+          {maerchenConfig.enabled ? (
+            <a class="btn btn-tertiary" href="/weihnachtsmaerchen/">Weihnachtsmärchen</a>
+          ) : (
+            <a class="btn btn-tertiary" href="/kontakt/">Kontakt</a>
+          )}
         </div>
       </div>
     </div>

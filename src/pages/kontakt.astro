@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { absoluteUrl, site } from '../data/site';
+import { maerchenConfig } from '../data/maerchen';
 
-const description =
-  'Kontakt und Anfahrt zur Volksbühne Worms 1908 e. V.: Vereinsadresse, beide Spielstätten, Telefon, E-Mail.';
+const showMaerchen = maerchenConfig.enabled;
+const description = showMaerchen
+  ? 'Kontakt und Anfahrt zur Volksbühne Worms 1908 e. V.: Vereinsadresse, beide Spielstätten, Telefon, E-Mail.'
+  : 'Kontakt und Anfahrt zur Volksbühne Worms 1908 e. V.: Vereinsadresse, Spielstätte Kleines Theater, Telefon und E-Mail.';
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -49,14 +52,15 @@ const structuredData = {
       <p class="eyebrow">Kontakt</p>
       <h1 id="kontakt-h1">So erreichst du uns.</h1>
       <p class="lead">
-        Postanschrift des Vereins, unsere beiden Spielstätten und die direkten Kontaktwege
-        — Telefon, E-Mail und Vorverkaufs-Partner.
+        {showMaerchen
+          ? 'Postanschrift des Vereins, unsere beiden Spielstätten und die direkten Kontaktwege — Telefon, E-Mail und Vorverkaufs-Partner.'
+          : 'Postanschrift des Vereins, unsere Spielstätte und die direkten Kontaktwege — Telefon, E-Mail und Vorverkaufs-Partner.'}
       </p>
     </div>
   </section>
 
   <section class="section" aria-labelledby="kanaele-title">
-    <div class="container card-grid">
+    <div class={`container ${showMaerchen ? 'card-grid' : 'container--narrow'}`}>
       <article class="contact-card" data-reveal>
         <div>
           <p class="eyebrow">Vereinsadresse</p>
@@ -76,36 +80,46 @@ const structuredData = {
         </div>
       </article>
 
-      <article class="contact-card" data-reveal>
-        <div>
-          <p class="eyebrow">Märchen-Kontakt</p>
-          <h2>Gruppen, Schulen &amp; Kindergärten</h2>
-          <p>
-            Für Gruppenanfragen zum Weihnachtsmärchen:<br />
-            <a href={`mailto:${site.maerchenContactEmail}`}>{site.maerchenContactEmail}</a><br />
-            <a href={`tel:${site.maerchenContactPhoneHref}`}>{site.maerchenContactPhoneDisplay}</a>
-          </p>
-        </div>
-        <div class="actions">
-          <a class="btn btn-primary" href={`mailto:${site.maerchenContactEmail}`}>E-Mail senden</a>
-          <a class="btn btn-tertiary" href={`tel:${site.maerchenContactPhoneHref}`}>Anrufen</a>
-        </div>
-      </article>
+      {showMaerchen && (
+        <article class="contact-card" data-reveal>
+          <div>
+            <p class="eyebrow">Märchen-Kontakt</p>
+            <h2>Gruppen, Schulen &amp; Kindergärten</h2>
+            <p>
+              Für Gruppenanfragen zum Weihnachtsmärchen:<br />
+              <a href={`mailto:${site.maerchenContactEmail}`}>{site.maerchenContactEmail}</a><br />
+              <a href={`tel:${site.maerchenContactPhoneHref}`}>{site.maerchenContactPhoneDisplay}</a>
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href={`mailto:${site.maerchenContactEmail}`}>E-Mail senden</a>
+            <a class="btn btn-tertiary" href={`tel:${site.maerchenContactPhoneHref}`}>Anrufen</a>
+          </div>
+        </article>
+      )}
     </div>
   </section>
 
   <section class="section section--alt" aria-labelledby="spielstaetten-title">
     <div class="container">
       <div class="section-head" data-reveal>
-        <p class="eyebrow">Spielstätten</p>
-        <h2 id="spielstaetten-title">Zwei Häuser — eine Bühne</h2>
+        <p class="eyebrow">{showMaerchen ? 'Spielstätten' : 'Spielstätte'}</p>
+        <h2 id="spielstaetten-title">{showMaerchen ? 'Zwei Häuser — eine Bühne' : 'Unser Kleines Theater'}</h2>
         <p class="lead-compact">
-          Das <strong>Saisonstück</strong> spielen wir in unserem eigenen Kleinen Theater.
-          Das <strong>Weihnachtsmärchen</strong> hat im Wormser Kulturzentrum sein Zuhause.
+          {showMaerchen ? (
+            <>
+              Das <strong>Saisonstück</strong> spielen wir in unserem eigenen Kleinen Theater.
+              Das <strong>Weihnachtsmärchen</strong> hat im Wormser Kulturzentrum sein Zuhause.
+            </>
+          ) : (
+            <>
+              Das <strong>Saisonstück</strong> spielen wir in unserem eigenen Kleinen Theater in Worms.
+            </>
+          )}
         </p>
       </div>
 
-      <div class="card-grid card-grid--featured">
+      <div class={showMaerchen ? 'card-grid card-grid--featured' : 'container--narrow'}>
         <article class="place-card" data-reveal>
           <div class="place-card__body">
             <p class="eyebrow" style="margin-bottom: 0;">Saisonstück</p>
@@ -115,22 +129,29 @@ const structuredData = {
               67549 Worms
             </address>
             <p class="place-card__note">Unser eigenes Haus — gleiche Adresse wie die Vereinsadresse.</p>
+            {!showMaerchen && (
+              <p style="margin: var(--space-sm) 0 0;">
+                <a href="/spielzeit/#termine" class="btn btn-secondary btn-sm">Termine ansehen →</a>
+              </p>
+            )}
           </div>
         </article>
 
-        <article class="place-card" data-reveal style="--reveal-delay: 1;">
-          <div class="place-card__body">
-            <p class="eyebrow" style="margin-bottom: 0;">Weihnachtsmärchen</p>
-            <h3 class="place-card__title">Das Wormser — Kulturzentrum</h3>
-            <address class="place-card__address">
-              Rathenaustraße 11<br />
-              67549 Worms
-            </address>
-            <p style="margin: var(--space-sm) 0 0;">
-              <a href={site.maerchenTicketUrl} class="btn btn-secondary btn-sm" rel="noopener">Termine ansehen →</a>
-            </p>
-          </div>
-        </article>
+        {showMaerchen && (
+          <article class="place-card" data-reveal style="--reveal-delay: 1;">
+            <div class="place-card__body">
+              <p class="eyebrow" style="margin-bottom: 0;">Weihnachtsmärchen</p>
+              <h3 class="place-card__title">{maerchenConfig.venue.name} — Kulturzentrum</h3>
+              <address class="place-card__address">
+                {maerchenConfig.venue.street}<br />
+                {maerchenConfig.venue.postalCode} {maerchenConfig.venue.city}
+              </address>
+              <p style="margin: var(--space-sm) 0 0;">
+                <a href={maerchenConfig.ticketUrl} class="btn btn-secondary btn-sm" rel="noopener">Termine ansehen →</a>
+              </p>
+            </div>
+          </article>
+        )}
       </div>
     </div>
   </section>

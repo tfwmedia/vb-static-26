@@ -2,44 +2,84 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
 import { absoluteUrl, site, yearsActive } from '../data/site';
-import { productions } from '../data/productions';
+import { maerchenConfig } from '../data/maerchen';
+import { allProductions } from '../data/productions';
 
 const years = yearsActive();
+const saisonstueck = allProductions[0];
+const showMaerchen = maerchenConfig.enabled;
+
+const heroConfig = showMaerchen
+  ? {
+      eyebrow: maerchenConfig.heroBadge,
+      lead: `Seit ${site.foundingYear} begeistert die Volksbühne Worms Generationen mit einfallsreichem, mitreißendem Theater. Von Saisonstücken bis zum Weihnachtsmärchen: Kultur lebt hier nahbar und handgemacht.`,
+      ctaUrl: maerchenConfig.ticketUrl,
+      image: maerchenConfig.image,
+      imageWidth: maerchenConfig.imageWidth,
+      imageHeight: maerchenConfig.imageHeight,
+      imageAlt: maerchenConfig.imageAlt,
+      caption: maerchenConfig.heroCaption,
+      landscape: false,
+    }
+  : {
+      eyebrow: `Tickets für „${saisonstueck.title}“ verfügbar`,
+      lead: `Seit ${site.foundingYear} begeistert die Volksbühne Worms Generationen mit einfallsreichem, mitreißendem Theater — handgemacht, nahbar und live im Kleinen Theater.`,
+      ctaUrl: site.spielzeitTicketUrl,
+      image: saisonstueck.image,
+      imageWidth: 2048,
+      imageHeight: 1365,
+      imageAlt: saisonstueck.imageAlt,
+      caption: `${saisonstueck.title} — ${saisonstueck.subtitle} · Volksbühne — kleines Theater`,
+      landscape: true,
+    };
 
 const spielzeitHighlights = [
   {
-    eyebrow: 'Saisonstück 2026',
-    title: productions[0].title,
-    lead: productions[0].lead,
-    image: productions[0].image,
-    imageAlt: productions[0].imageAlt,
+    eyebrow: saisonstueck.subtitle,
+    title: saisonstueck.title,
+    lead: saisonstueck.lead,
+    image: saisonstueck.image,
+    imageAlt: saisonstueck.imageAlt,
     ctaUrl: site.spielzeitTicketUrl,
     ctaLabel: 'Tickets kaufen',
-    meta: 'Premiere 03.10.2026 · Volksbühne — kleines Theater',
+    secondaryUrl: showMaerchen ? null : '/spielzeit/#termine',
+    secondaryLabel: showMaerchen ? null : 'Alle Termine',
+    meta: 'Vorstellungen bis April 2027 · Volksbühne — kleines Theater',
+    schemaUrl: site.spielzeitTicketUrl,
   },
-  {
-    eyebrow: 'Nicht verpassen',
-    title: 'Weihnachtsmärchen 2026 — Die Bremer Stadtmusikanten',
-    lead: 'Ein Märchen der Brüder Grimm, in einer Inszenierung von Peter Schmitt.',
-    image: productions[1].image,
-    imageAlt: productions[1].imageAlt,
-    ctaUrl: '/weihnachtsmaerchen/',
-    ctaLabel: 'Mehr erfahren',
-    meta: 'Vorstellungen 01. + 02.12.2026 · Das Wormser',
-  },
+  ...(showMaerchen
+    ? [
+        {
+          eyebrow: 'Nicht verpassen',
+          title: `${maerchenConfig.subtitle} — ${maerchenConfig.title}`,
+          lead: maerchenConfig.shortLead,
+          image: maerchenConfig.image,
+          imageAlt: maerchenConfig.imageAlt,
+          ctaUrl: '/weihnachtsmaerchen/',
+          ctaLabel: 'Mehr erfahren',
+          secondaryUrl: null,
+          secondaryLabel: null,
+          meta: maerchenConfig.cardMeta,
+          schemaUrl: absoluteUrl('/weihnachtsmaerchen/'),
+        },
+      ]
+    : []),
 ];
 
+const homeDescription = showMaerchen
+  ? 'Semiprofessionelles Theater in Worms seit 1908: Spielzeit, Weihnachtsmärchen und Kulturarbeit — handgemacht, nahbar, mit Herzblut.'
+  : `Semiprofessionelles Theater in Worms seit 1908: Aktuelle Spielzeit mit „${saisonstueck.title}“, Termine und Kulturarbeit — handgemacht, nahbar, mit Herzblut.`;
+
 // ItemList-Schema für die Spielzeit-Karten
-const itemNames = ['Die Löffelliste', 'Weihnachtsmärchen 2026 — Die Bremer Stadtmusikanten'];
 const itemListSchema = {
   '@type': 'ItemList',
-  name: 'Aktuelle Spielzeit 2026',
-  itemListElement: itemNames.map((name, i) => ({
+  name: 'Aktuelle Spielzeit 2026/27',
+  itemListElement: spielzeitHighlights.map((card, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    name,
-    url: i === 0 ? site.spielzeitTicketUrl : absoluteUrl('/weihnachtsmaerchen/'),
-    image: absoluteUrl(productions[i].image),
+    name: card.title,
+    url: card.schemaUrl,
+    image: absoluteUrl(card.image),
   })),
 };
 
@@ -50,8 +90,7 @@ const organizationSchema = {
   alternateName: 'VB Worms',
   url: absoluteUrl('/'),
   logo: absoluteUrl('/assets/img/vb-logo.png'),
-  description:
-    'Semiprofessionelles Theater in Worms seit 1908: Spielzeit, Weihnachtsmärchen und Kulturarbeit — handgemacht, nahbar, mit Herzblut.',
+  description: homeDescription,
   foundingDate: String(site.foundingYear),
   email: site.email,
   telephone: site.phoneDisplay,
@@ -94,8 +133,7 @@ const structuredData = {
 <BaseLayout
   meta={{
     title: `${site.name} — ${site.tagline}`,
-    description:
-      'Semiprofessionelles Theater in Worms seit 1908: Spielzeit, Weihnachtsmärchen und Kulturarbeit — handgemacht, nahbar, mit Herzblut.',
+    description: homeDescription,
     canonicalPath: '/',
     ogImage: '/assets/img/og-home.png',
     ogImageAlt: 'Volksbühne Worms — Theater seit 1908',
@@ -103,7 +141,7 @@ const structuredData = {
   activeNav="home"
   bodyClass="page-home"
   structuredData={structuredData}
-  preloadHero
+  preloadHero={heroConfig.image}
 >
   <section class="hero" aria-labelledby="hero-title">
     <div class="container">
@@ -111,34 +149,32 @@ const structuredData = {
         <div class="hero-copy" data-reveal>
           <p class="hero__eyebrow">
             <span class="hero__eyebrow-dot" aria-hidden="true"></span>
-            Tickets für das Weihnachtsmärchen verfügbar
+            {heroConfig.eyebrow}
           </p>
           <h1 id="hero-title">Theater in Worms,<br />seit 1908</h1>
           <p class="hero__tagline">Handgemacht, nahbar, mit Herzblut.</p>
           <p class="lead">
-            Seit {site.foundingYear} begeistert die Volksbühne Worms Generationen mit einfallsreichem,
-            mitreißendem Theater. Von Saisonstücken bis zum Weihnachtsmärchen: Kultur lebt hier nahbar
-            und handgemacht.
+            {heroConfig.lead}
           </p>
 
           <Countdown />
 
           <div class="actions">
-            <a class="btn btn-primary btn-lg" href={site.maerchenTicketUrl} rel="noopener">Tickets bestellen</a>
+            <a class="btn btn-primary btn-lg" href={heroConfig.ctaUrl} rel="noopener">Tickets bestellen</a>
             <a class="btn btn-secondary btn-lg" href="/spielzeit/">Spielzeit ansehen</a>
           </div>
         </div>
         <div class="hero-visual" data-reveal style="--reveal-delay: 1;">
-          <figure class="poster">
+          <figure class={`poster${heroConfig.landscape ? ' poster--landscape' : ''}`}>
             <img
-              src="/assets/img/bsm.webp"
-              width="1024"
-              height="1536"
-              alt="Titelbild des Weihnachtsmärchens 2026: Die Bremer Stadtmusikanten"
+              src={heroConfig.image}
+              width={heroConfig.imageWidth}
+              height={heroConfig.imageHeight}
+              alt={heroConfig.imageAlt}
               fetchpriority="high"
               decoding="async"
             />
-            <figcaption>Die Bremer Stadtmusikanten — ab 1. Dezember 2026, Das Wormser</figcaption>
+            <figcaption>{heroConfig.caption}</figcaption>
           </figure>
         </div>
       </div>
@@ -151,11 +187,13 @@ const structuredData = {
         <p class="eyebrow">Aktuelle Spielzeit</p>
         <h2 id="spielzeit-title" class="visually-hidden">Aktuelle Spielzeit</h2>
         <p class="lead-compact">
-          Saisonstück und Weihnachtsmärchen: zwei Inszenierungen, zwei Spielstätten — die Volksbühne live in Worms.
+          {showMaerchen
+            ? 'Saisonstück und Weihnachtsmärchen: zwei Inszenierungen, zwei Spielstätten — die Volksbühne live in Worms.'
+            : 'Unser aktuelles Saisonstück im Kleinen Theater — Termine bis April 2027, Tickets direkt über Ticket-Regional.'}
         </p>
       </div>
 
-      <div class="card-grid card-grid--featured">
+      <div class={`card-grid ${spielzeitHighlights.length === 1 ? 'card-grid--single' : 'card-grid--featured'}`}>
         {spielzeitHighlights.map((card, i) => (
           <div data-reveal style={`--reveal-delay: ${i + 1};`}>
             <article class="production-card">
@@ -165,12 +203,24 @@ const structuredData = {
               </a>
               <div class="production-card__body">
                 <h2 class="production-card__title">{card.title}</h2>
-                <p class="production-card__text">{card.lead.length > 220 ? card.lead.slice(0, 220).trimEnd() + '…' : card.lead}</p>              </div>
+                <p class="production-card__text">
+                  {spielzeitHighlights.length === 1
+                    ? card.lead
+                    : card.lead.length > 220
+                      ? card.lead.slice(0, 220).trimEnd() + '…'
+                      : card.lead}
+                </p>
+              </div>
               <div class="production-card__footer">
                 <span class="price-tag"><small>{card.meta.split('·')[0].trim()}</small>{card.meta.split('·')[1]?.trim()}</span>
-                <a class="btn btn-primary btn-sm" href={card.ctaUrl} rel={card.ctaUrl.startsWith('http') ? 'noopener' : undefined}>
-                  {card.ctaLabel}
-                </a>
+                <div class="actions" style="gap: var(--space-sm);">
+                  {card.secondaryUrl && card.secondaryLabel && (
+                    <a class="btn btn-secondary btn-sm" href={card.secondaryUrl}>{card.secondaryLabel}</a>
+                  )}
+                  <a class="btn btn-primary btn-sm" href={card.ctaUrl} rel={card.ctaUrl.startsWith('http') ? 'noopener' : undefined}>
+                    {card.ctaLabel}
+                  </a>
+                </div>
               </div>
             </article>
           </div>
@@ -186,7 +236,7 @@ const structuredData = {
         <h2 id="verein-title">Seit {site.foundingYear} auf der Bühne.</h2>
         <p class="lead">
           Eingetragener Verein, gegründet {site.foundingYear}. Rund {site.memberCount} Mitglieder, mehr als
-          {site.productionCount} Vorstellungen, zwei Spielstätten — handgemacht und nahbar.
+          {site.productionCount} Vorstellungen{showMaerchen ? ', zwei Spielstätten' : ''} — handgemacht und nahbar.
         </p>
       </div>
 

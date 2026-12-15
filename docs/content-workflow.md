@@ -28,9 +28,14 @@ Reihenfolge: aufsteigend nach Datum halten.
 
 ## Produktionen / Weihnachtsmärchen
 
-- `src/data/productions.ts`: Titel, Lead (Volltext), Autor, Regie, Bilder, Ticket-URLs
-- Weihnachtsmärchen-Seitentexte (Inhalt-Prosa, Schulvorstellungen-Hinweis, Gruppen-Kontakt) stehen direkt in `src/pages/weihnachtsmaerchen.astro` — dort ändern
-- Wichtig: Ticket-Link der Märchen-Seite gilt nur für die **Freiverkaufsvorstellungen** (01./02.12.); geschlossene Schulvorstellungen (ab Montagvormittag, täglich 2, nicht frei verkäuflich) werden im Abschnitt `#schulvorstellungen` kommuniziert und laufen über den Märchen-Kontakt
+- `src/data/productions.ts`: Saisonstück-Daten (Titel, Lead, Autor, Regie, Bild, Ticket-URL). Das Weihnachtsmärchen wird automatisch aus `src/data/maerchen.ts` erzeugt und nur eingeblendet, wenn `maerchenConfig.enabled === true`.
+- **Weihnachtsmärchen aus-/einblenden** (`src/data/maerchen.ts`):
+  - `enabled: false` blendet das Weihnachtsmärchen global aus (Navigation, Startseiten-Hero & -Karte, Spielzeit, Spielplan, Kontakt, Footer, 404, `sitemap.xml`). `/weihnachtsmaerchen/` zeigt dann einen Saisonpausen-Hinweis mit `noindex, follow`, und der Fokus liegt vollständig auf dem Saisonstück.
+  - **Neues Weihnachtsmärchen aktivieren**:
+    1. In `src/data/maerchen.ts` die neuen Inhalte pflegen (`year`, `title`, `subtitle`, `author`, `director`, `shortLead`, `lead`, `synopsis`, `image`, `dates`, `ticketUrl`, `priceDisplay`/`priceSchema`, `heroBadge`, `heroCaption`, `cardMeta`, `stripNoteDates`, `metaDescription`).
+    2. In `src/data/events.ts` die Freiverkaufs-Termine mit `kind: 'maerchen'` aktualisieren.
+    3. In `src/data/maerchen.ts` `enabled: true` setzen → alle Seiten, Navigation, Footer, Sitemap, JSON-LD und das Audit-Skript schalten sich automatisch wieder frei.
+- Wichtig: Ticket-Link der Märchen-Seite gilt nur für die **Freiverkaufsvorstellungen**; geschlossene Schulvorstellungen (ab Montagvormittag, täglich 2, nicht frei verkäuflich) werden im Abschnitt `#schulvorstellungen` kommuniziert und laufen über den Märchen-Kontakt.
 
 ## Vorstand / Verein
 

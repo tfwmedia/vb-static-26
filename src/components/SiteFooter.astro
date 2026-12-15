@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { maerchenConfig } from '../data/maerchen';
 
 const year = new Date().getFullYear();
 const newsletterSubject = encodeURIComponent('Newsletter-Anmeldung Volksbühne Worms');
@@ -14,7 +15,9 @@ const newsletterBody = encodeURIComponent(
       <div>
         <img class="footer-brand__mark" src="/assets/img/vb-logo.png" width="432" height="324" alt="" loading="lazy" decoding="async" />
         <p class="footer-brand__text">
-          Seit {site.foundingYear} steht die Volksbühne Worms für handgemachtes, nahbares Theater in der Region — von Klassikern bis zum Weihnachtsmärchen.
+          {maerchenConfig.enabled
+            ? `Seit ${site.foundingYear} steht die Volksbühne Worms für handgemachtes, nahbares Theater in der Region — von Klassikern bis zum Weihnachtsmärchen.`
+            : `Seit ${site.foundingYear} steht die Volksbühne Worms für handgemachtes, nahbares Theater in der Region.`}
         </p>
         <div class="footer-socials" aria-label="Soziale Netzwerke">
           <a href={site.social.facebook} aria-label={`${site.shortName} auf Facebook`} rel="noopener noreferrer" target="_blank">
@@ -37,7 +40,7 @@ const newsletterBody = encodeURIComponent(
         <ul class="footer-links">
           <li><a href="/">Aktuelle Spielzeit</a></li>
           <li><a href="/spielzeit/">Alle Produktionen</a></li>
-          <li><a href="/weihnachtsmaerchen/">Weihnachtsmärchen</a></li>
+          {maerchenConfig.enabled && <li><a href="/weihnachtsmaerchen/">Weihnachtsmärchen</a></li>}
           <li><a href={site.spielzeitTicketUrl} rel="noopener">Tickets kaufen</a></li>
         </ul>
       </nav>

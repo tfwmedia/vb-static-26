@@ -18,10 +18,13 @@ import { chromium } from 'playwright';
 const baseUrl = process.argv[2] ?? 'http://127.0.0.1:4399';
 const ORIGIN = 'https://www.volksbuehne-worms.de';
 
+const maerchenSrc = readFileSync(new URL('../src/data/maerchen.ts', import.meta.url), 'utf-8');
+const maerchenEnabled = /^\s*enabled:\s*true\b/m.test(maerchenSrc);
+
 const ROUTES = [
   { path: '/', name: 'home', index: true },
   { path: '/spielzeit/', name: 'spielzeit', index: true },
-  { path: '/weihnachtsmaerchen/', name: 'maerchen', index: true },
+  { path: '/weihnachtsmaerchen/', name: 'maerchen', index: maerchenEnabled },
   { path: '/verein/', name: 'verein', index: true },
   { path: '/kontakt/', name: 'kontakt', index: true },
   { path: '/impressum/', name: 'impressum', index: true },

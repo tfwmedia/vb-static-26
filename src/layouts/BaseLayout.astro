@@ -12,11 +12,12 @@ interface Props {
   breadcrumbs?: Crumb[];
   structuredData?: Record<string, unknown> | null;
   bodyClass?: string;
-  /** Hero-Bild der Startseite hochpriorisiert vorladen. */
-  preloadHero?: boolean;
+  /** Pfad zum hochpriorisiert vorzuladenden Hero-Bild der Startseite. */
+  preloadHero?: string | boolean;
 }
 
 const { meta, activeNav = '', breadcrumbs = [], structuredData = null, bodyClass = '', preloadHero = false } = Astro.props;
+const preloadHeroHref = typeof preloadHero === 'string' ? preloadHero : preloadHero ? '/assets/img/loeffelliste.webp' : null;
 
 const canonical = absoluteUrl(meta.canonicalPath);
 const ogImage = absoluteUrl(meta.ogImage ?? metaDefaults.ogImage);
@@ -61,7 +62,7 @@ const ogImageAlt = meta.ogImageAlt ?? site.name;
     <link rel="icon" type="image/png" href="/assets/img/vb-icon.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/img/vb-logo.png" />
 
-    {preloadHero && <link rel="preload" href="/assets/img/bsm.webp" as="image" fetchpriority="high" />}
+    {preloadHeroHref && <link rel="preload" href={preloadHeroHref} as="image" fetchpriority="high" />}
     <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline src="/js/site.js" defer></script>
 

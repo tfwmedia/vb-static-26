@@ -133,8 +133,8 @@ jobs:
               exit 1
             fi
           }
-          check "/spielzeit/" "2026-12-01" "Spielplan: Weihnachtsmärchen-Termine"
-          check "/spielzeit/" "2026-10-03" "Spielplan: Premiere Löffelliste"
+          check "/spielzeit/" "Die Löffelliste" "Spielplan: Saisonstück"
+          check "/spielzeit/" "2027-02-19" "Spielplan: Löffelliste-Termine 2027"
           check "/impressum/" "VR 10302" "Impressum: Vereinsregister"
           check "/datenschutz/" "Datenschutz-Grundverordnung" "Datenschutz: DSGVO-Erklärung"
           check "/tickets-kaufen/" "url=https://www.ticket-regional.de/events.php" "Ticket-Redirect-Fallback (Meta-Refresh)"
