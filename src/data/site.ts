@@ -40,7 +40,7 @@ export const site = {
     ibanSecondary: 'DE24553500100000005422',
     bicSecondary: 'MALADE51WOR',
     bankSecondary: 'Sparkasse Worms-Alzey-Ried',
-    membershipFee: '25,00',
+    membershipFee: '30,00',
   },
 } as const;
 
