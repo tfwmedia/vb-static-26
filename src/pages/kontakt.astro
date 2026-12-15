@@ -101,7 +101,7 @@ const structuredData = {
   </section>
 
   <section class="section section--alt" aria-labelledby="spielstaetten-title">
-    <div class="container">
+    <div class={showMaerchen ? 'container' : 'container container--narrow'}>
       <div class="section-head" data-reveal>
         <p class="eyebrow">{showMaerchen ? 'Spielstätten' : 'Spielstätte'}</p>
         <h2 id="spielstaetten-title">{showMaerchen ? 'Zwei Häuser — eine Bühne' : 'Unser Kleines Theater'}</h2>
@@ -119,7 +119,7 @@ const structuredData = {
         </p>
       </div>
 
-      <div class={showMaerchen ? 'card-grid card-grid--featured' : 'container--narrow'}>
+      <div class={showMaerchen ? 'card-grid card-grid--featured' : 'card-grid'}>
         <article class="place-card" data-reveal>
           <div class="place-card__body">
             <p class="eyebrow" style="margin-bottom: 0;">Saisonstück</p>
